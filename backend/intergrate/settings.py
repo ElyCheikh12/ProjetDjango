@@ -168,10 +168,26 @@ WSGI_APPLICATION = 'intergrate.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.1/ref/settings/#databases
 
+# DATABASES = {
+#     'default': {
+#         'ENGINE': 'django.db.backends.sqlite3',
+#         'NAME': BASE_DIR / 'db.sqlite3',
+#     }
+# }
+
+
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.mysql',  # Moteur pour MySQL
+        'NAME': 'mini_projet',  # Remplacez par le nom de votre base de données
+        'USER': 'root',  # Remplacez par votre nom d'utilisateur MySQL
+        'PASSWORD': '',  # Remplacez par votre mot de passe MySQL
+        'HOST': 'localhost',  # L'hôte, généralement localhost si MySQL est installé localement
+        'PORT': '3306',  # Le port MySQL par défaut
+        'OPTIONS': {
+            'charset': 'utf8',  # Utilisation du charset utf8mb4 pour éviter les problèmes de longueur d'index
+            'sql_mode': 'STRICT_TRANS_TABLES',
+        },
     }
 }
 

@@ -19,6 +19,60 @@ from intergrate import settings
 
 
 
+class UserManager(BaseUserManager):
+    use_in_migrations = True
+
+    def _create_user(self, email, password, **extra_fields):
+       
+       
+       
+        
+       
+        if not email:
+            raise ValueError("The given email must be set")
+        # Assign the email to the username field as well since the username is email
+        email = self.normalize_email(email)
+
+        user = self.model( email=email, **extra_fields)
+        user.set_password(password)
+        user.save(using=self._db)
+        return user
+
+    def create_user(self, email=None, password=None, **extra_fields):
+        extra_fields.setdefault("is_staff", False)
+        extra_fields.setdefault("is_superuser", False)
+        user = self.model(email=email, **extra_fields)
+        user.set_password(password)  # Utilisez set_password pour le hachage
+        user.save(using=self._db)
+        return user
+        # return self._create_user( email, password, **extra_fields)
+
+    def create_superuser(self,  email=None, password=None, **extra_fields):
+        extra_fields.setdefault("is_staff", True)
+        extra_fields.setdefault("is_superuser", True)
+
+        return self._create_user( email, password, **extra_fields)
+
+class User(AbstractBaseUser, PermissionsMixin):
+    email = models.EmailField(unique=True, max_length=255)
+    names=models.CharField(max_length=30, blank=False)
+    password=models.CharField(max_length=128, null=False)
+    is_active=models.BooleanField(default=True)
+    is_superuser=models.BooleanField(default=False)
+    is_staff=models.BooleanField(default=False)
+    data_joined=models.DateTimeField(default=timezone.now)
+    last_login=models.DateTimeField(null=True , blank=True)
+   
+
+    objects = UserManager()
+    USERNAME_FIELD = 'email'
+    EMAIL_FIELD='email'
+    REQUIRED_FIELDS=[]
+
+
+    def __str__(self):
+        return self.email
+
 class Livre(models.Model):
  
     class Genre(models.TextChoices):
@@ -58,59 +112,7 @@ class Emprunts(models.Model):
 
 
 
-class UserManager(BaseUserManager):
-    use_in_migrations = True
 
-    def _create_user(self, email, password, **extra_fields):
-       
-       
-       
-        
-       
-        if not email:
-            raise ValueError("The given email must be set")
-        # Assign the email to the username field as well since the username is email
-        email = self.normalize_email(email)
-
-        user = self.model( email=email, **extra_fields)
-        user.set_password(password)
-        user.save(using=self._db)
-        return user
-
-    def create_user(self, email=None, password=None, **extra_fields):
-        extra_fields.setdefault("is_staff", False)
-        extra_fields.setdefault("is_superuser", False)
-        user = self.model(email=email, **extra_fields)
-        user.set_password(password)  # Utilisez set_password pour le hachage
-        user.save(using=self._db)
-        return user
-        # return self._create_user( email, password, **extra_fields)
-
-    def create_superuser(self,  email=None, password=None, **extra_fields):
-        extra_fields.setdefault("is_staff", True)
-        extra_fields.setdefault("is_superuser", True)
-
-        return self._create_user( email, password, **extra_fields)
-
-class User(AbstractBaseUser, PermissionsMixin):
-    email = models.EmailField(unique=True)
-    names=models.CharField(max_length=30, blank=False)
-    password=models.CharField(max_length=128, null=False)
-    is_active=models.BooleanField(default=True)
-    is_superuser=models.BooleanField(default=False)
-    is_staff=models.BooleanField(default=False)
-    data_joined=models.DateTimeField(default=timezone.now)
-    last_login=models.DateTimeField(null=True , blank=True)
-   
-
-    objects = UserManager()
-    USERNAME_FIELD = 'email'
-    EMAIL_FIELD='email'
-    REQUIRED_FIELDS=[]
-
-
-    def __str__(self):
-        return self.email
 
 
 

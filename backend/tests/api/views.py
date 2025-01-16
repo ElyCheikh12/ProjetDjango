@@ -104,22 +104,41 @@ class ListLivreView(APIView):
 
 class EmprunteLivreView(APIView):
      
-     def post(self, request):
+      def post(self, request):
           serializer=EmprunteLivreSerializer(data = request.data)
           if serializer.is_valid():
-               livre=serializer.validated_data['id_livreEmprunter']
+               
+               # chercher si le client a deja emprnter le livre si le cas elle ne permet pas de emprunter autre livre de ce type si il retour l'ancien livre
+               livreEmprunterDeja=Emprunts.objects.filter(id_User=request.data['id_User'] ,id_livreEmprunter=request.data['id_livreEmprunter'],date_Retour=None).all()
+               if not livreEmprunterDeja.exists():
+                     livre=serializer.validated_data['id_livreEmprunter']
+                     if livre.nombre_dexemplaires_disponibles > 0 :
+                         
+                         a=serializer.save()
+                         # verifie_emprunt = VerifieEmpruntes.objects.create(livreEmprunte=a)
+                         
+                         
 
-               if livre.nombre_dexemplaires_disponibles >0:
-                    serializer.save()
-                    livre.nombre_dexemplaires_disponibles-=1
-                    livre.save()
-                    
-                    return Response(serializer.data)
-               else :
-                    return Response({
+                         livre.nombre_dexemplaires_disponibles-=1
+                         livre.save()
+                         # return Response(.data)
+                         
+                      
+                     else :
+                        return Response({
                          'details':"Aucun Livre disponible"
                     })
+                 
+             
+              
+                   
+               else :
+                    return Response({
+                       'details':f"Tu peut pas Emprunter ce livre car vous avez deja une version pas encore retourner {request.data['id_User']}    {request.data['id_livreEmprunter']}   {livreEmprunterDeja}"
+                   })
+                
           return Response(serializer.errors)
+     
      
 
 
